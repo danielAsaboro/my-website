@@ -1,65 +1,29 @@
-import Image from "next/image";
+import Link from "next/link";
+import { SiteHeader } from "@/components/site-header";
+import { posts } from "@/lib/posts";
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  const [lead, ...rest] = posts;
+  const topics = [
+    { id: "software", number: "01", name: "Software", line: "Engineering decisions, architecture, bugs, and what the code teaches after it ships.", mark: "{ }", story: "The Work Around the Code Is the Work", slug: "the-work-around-the-code-is-the-work" },
+    { id: "devrel", number: "02", name: "DevRel", line: "Documentation, developer experience, community, and the work of making tools legible.", mark: "↗", story: "Writing for Builders Is Product Engineering", slug: "writing-for-builders-is-product-engineering" },
+    { id: "ai-tools", number: "03", name: "AI & Tools", line: "Field tests from working with models, agents, and the new interfaces around software.", mark: "◎", story: "Capability Without Constraints Is Not Agency", slug: "capability-without-constraints-is-not-agency" },
+    { id: "building", number: "04", name: "Building", line: "Work logs, product experiments, launch notes, failures, and unfinished things worth sharing.", mark: "///", story: "Capability Without Constraints Is Not Agency", slug: "capability-without-constraints-is-not-agency" },
+    { id: "writing", number: "05", name: "Writing", line: "Essays on technology, creativity, attention, and the ideas I cannot leave alone.", mark: "¶", story: "The Work Around the Code Is the Work", slug: "the-work-around-the-code-is-the-work" },
+    { id: "open-source", number: "06", name: "Open Source", line: "Repositories, useful fragments, collaborations, and lessons from building in the open.", mark: "⌘", story: "Browse the working archive", slug: "https://github.com/danielAsaboro" },
+  ];
+  return <><SiteHeader/><main className="mx-auto max-w-[1500px] px-4 pb-16 sm:px-8">
+    <section aria-labelledby="lead-story" className="grid border-b border-foreground py-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(250px,.9fr)] lg:divide-x lg:divide-foreground lg:py-8">
+      <article className="pb-7 lg:pr-8 lg:pb-0"><div className="mb-4 flex items-center gap-3 font-sans text-[10px] font-semibold uppercase tracking-[.15em]"><span className="bg-foreground px-2 py-1 text-background">Lead story</span><span>{lead.category}</span></div><h1 id="lead-story" className="max-w-[1100px] text-[clamp(3.35rem,8.6vw,9.25rem)] font-bold leading-[.82] tracking-[-.065em]">{lead.title}</h1><div className="mt-7 grid gap-5 border-t border-foreground pt-4 sm:grid-cols-[1fr_auto]"><p className="max-w-3xl text-base leading-7 sm:text-xl sm:leading-8">{lead.dek}</p><div className="font-sans text-[10px] uppercase leading-5 tracking-[.12em] sm:text-right"><p>By Asaboro Daniel</p><p>{lead.date}</p><p>{lead.readTime}</p></div></div><Link href={`/blog/${lead.slug}`} className="mt-6 inline-flex min-h-11 items-center border border-foreground bg-foreground px-5 font-sans text-xs font-semibold uppercase tracking-[.12em] text-background transition-[transform] duration-100 active:translate-y-px">Continue reading →</Link></article>
+      <aside className="border-t border-foreground pt-7 lg:border-t-0 lg:pl-8 lg:pt-0"><p className="font-sans text-[10px] font-bold uppercase tracking-[.16em]">From the editor&apos;s desk</p><p className="mt-6 text-3xl font-bold leading-[1.02] tracking-[-.035em] sm:text-4xl">I build software, help developers use it, and write to understand the rest.</p><div className="my-7 h-24 border-y border-foreground py-3"><div className="h-full bg-[repeating-linear-gradient(90deg,var(--foreground)_0,var(--foreground)_1px,transparent_1px,transparent_7px)] opacity-40" aria-hidden="true" /></div><p id="about" className="text-sm leading-6">Asaboro Daniel is a software developer and DevRel practitioner based in Lagos. This is an occasional paper about technology, craft, community, and work in progress.</p></aside>
+    </section>
+    <section aria-label="Visual edition marker" className="grid min-h-56 border-b border-foreground md:grid-cols-[1fr_1.5fr_1fr] md:divide-x md:divide-foreground">
+      <div className="halftone-orbit min-h-56" aria-hidden="true" />
+      <div className="flex flex-col justify-between border-y border-foreground p-6 text-center md:border-y-0 sm:p-8"><p className="font-sans text-[10px] font-bold uppercase tracking-[.18em]">The territory</p><p className="text-[clamp(2.2rem,5vw,5rem)] font-bold leading-[.9] tracking-[-.055em]">Code is the beat.<br/>Everything around it is the story.</p><p className="font-sans text-[10px] uppercase tracking-[.15em]">Six desks · One working notebook</p></div>
+      <div className="editorial-grid relative min-h-56 overflow-hidden" aria-hidden="true"><span className="absolute inset-0 grid place-items-center font-sans text-[8rem] font-black tracking-[-.12em] sm:text-[11rem]">AD</span></div>
+    </section>
+    <section id="latest" aria-labelledby="latest-heading" className="py-8"><div className="mb-5 flex items-end justify-between border-b-4 border-double border-foreground pb-3"><h2 id="latest-heading" className="text-4xl font-bold tracking-[-.045em] sm:text-6xl">Latest dispatches</h2><p className="hidden font-sans text-[10px] uppercase tracking-[.14em] sm:block">Turn the page ↓</p></div><div className="grid divide-y divide-foreground border-b border-foreground md:grid-cols-3 md:divide-x md:divide-y-0">{rest.map((post)=><Link key={post.slug} href={`/blog/${post.slug}`} className="flip-story group block min-h-80 p-5 focus-visible:z-10 sm:p-7"><div className="flex items-center justify-between font-sans text-[10px] uppercase tracking-[.12em]"><span>{post.category}</span><span>{post.issue}</span></div><h3 className="mt-12 text-3xl font-bold leading-[1.02] tracking-[-.04em] sm:text-4xl">{post.title}</h3><p className="mt-5 text-sm leading-6">{post.dek}</p><p className="mt-8 font-sans text-[10px] font-semibold uppercase tracking-[.14em] group-hover:underline">Read story →</p></Link>)}</div></section>
+    <section aria-labelledby="topics-heading" className="pb-10"><div className="rule-double flex items-end justify-between border-b border-foreground py-4"><h2 id="topics-heading" className="text-4xl font-bold tracking-[-.045em] sm:text-6xl">The desks</h2><p className="font-sans text-[10px] uppercase tracking-[.14em]">Topics in rotation</p></div><div className="grid md:grid-cols-2 xl:grid-cols-3">{topics.map((topic, index)=><article id={topic.id} key={topic.id} className={`group min-h-80 border-b border-foreground p-5 sm:p-7 ${index % 3 !== 2 ? "xl:border-r" : ""} ${index % 2 === 0 ? "md:border-r xl:border-r" : "md:border-r-0"}`}><div className="flex items-start justify-between"><span className="font-sans text-xs font-bold tracking-[.15em]">{topic.number}</span><span className="font-sans text-5xl font-black tracking-[-.12em]" aria-hidden="true">{topic.mark}</span></div><h3 className="mt-12 text-4xl font-bold tracking-[-.05em] sm:text-5xl">{topic.name}</h3><p className="mt-4 max-w-md text-sm leading-6">{topic.line}</p>{topic.slug.startsWith("http")?<a href={topic.slug} target="_blank" rel="noreferrer" className="ink-link mt-7 inline-flex min-h-10 items-center font-sans text-[10px] font-bold uppercase tracking-[.14em]">{topic.story} ↗</a>:<Link href={`/blog/${topic.slug}`} className="ink-link mt-7 inline-flex min-h-10 items-center font-sans text-[10px] font-bold uppercase tracking-[.14em]">{topic.story} →</Link>}</article>)}</div></section>
+    <section className="grid border-y-4 border-double border-foreground lg:grid-cols-[1.1fr_1.9fr]"><div className="diagonal-ink min-h-72 border-b border-foreground lg:border-b-0 lg:border-r" aria-hidden="true"/><div className="p-6 sm:p-10"><p className="font-sans text-[10px] font-bold uppercase tracking-[.17em]">On the workbench · July 2026</p><h2 className="mt-8 max-w-4xl text-[clamp(2.7rem,6vw,6rem)] font-bold leading-[.9] tracking-[-.06em]">Building, explaining, and testing ideas in the open.</h2><div className="mt-9 grid gap-6 border-t border-foreground pt-5 sm:grid-cols-3"><div><p className="font-sans text-[10px] font-bold uppercase tracking-[.13em]">Learning</p><p className="mt-2 text-sm leading-6">Better systems for AI-assisted software work.</p></div><div><p className="font-sans text-[10px] font-bold uppercase tracking-[.13em]">Shipping</p><p className="mt-2 text-sm leading-6">Developer experiences with shorter feedback loops.</p></div><div><p className="font-sans text-[10px] font-bold uppercase tracking-[.13em]">Writing</p><p className="mt-2 text-sm leading-6">Notes from the edge between code and communication.</p></div></div></div></section>
+  </main><footer className="border-t-4 border-double border-foreground px-4 py-8 font-sans text-[10px] uppercase tracking-[.13em] sm:px-8"><div className="mx-auto flex max-w-[1500px] flex-col justify-between gap-3 sm:flex-row"><p>© 2026 Asaboro Daniel</p><p>Made with code, type, and unfinished thoughts.</p></div></footer></>;
 }

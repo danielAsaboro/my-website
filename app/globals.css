@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: oklch(0.96 0.012 88);
+  --foreground: oklch(0.17 0 0);
+  --card: oklch(0.985 0.008 88);
+  --card-foreground: oklch(0.17 0 0);
+  --popover: oklch(0.99 0.006 88);
+  --popover-foreground: oklch(0.17 0 0);
+  --primary: oklch(0.17 0 0);
+  --primary-foreground: oklch(0.96 0.012 88);
+  --secondary: oklch(0.91 0.012 88);
+  --secondary-foreground: oklch(0.2 0 0);
+  --muted: oklch(0.9 0.01 88);
+  --muted-foreground: oklch(0.38 0 0);
+  --accent: oklch(0.85 0.012 88);
+  --accent-foreground: oklch(0.17 0 0);
+  --border: oklch(0.48 0 0);
+  --ring: oklch(0.17 0 0);
+  --radius: 0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-libre-franklin);
+  --font-serif: var(--font-libre-baskerville);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-libre-baskerville), Georgia, serif; }
+::selection { background: var(--foreground); color: var(--background); }
+a, button { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+
+.paper-noise { position: relative; isolation: isolate; }
+.paper-noise::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .22; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E"); }
+.rule-double { border-top: 4px double var(--foreground); }
+.article-body > p:first-of-type::first-letter { float: left; font-family: var(--font-libre-baskerville), Georgia, serif; font-size: 5.3rem; font-weight: 700; line-height: .72; padding: .13em .12em 0 0; }
+.article-body p { margin: 0 0 1.65rem; }
+.article-body h2 { margin: 3.4rem 0 1rem; font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.08; letter-spacing: -.035em; }
+.article-body blockquote { margin: 2.75rem 0; padding: 1.1rem 0 1.1rem 1.4rem; border-left: 4px double var(--foreground); font-size: clamp(1.35rem, 3vw, 2rem); font-style: italic; line-height: 1.35; }
+.halftone-orbit { background-image: radial-gradient(circle at center, transparent 0 18%, var(--foreground) 18.5% 19%, transparent 19.5% 31%, var(--foreground) 31.5% 32.2%, transparent 32.7% 44%, var(--foreground) 44.5% 45.2%, transparent 45.7%), radial-gradient(var(--foreground) .7px, transparent .8px); background-size: 100% 100%, 6px 6px; }
+.signal-bars { background-image: repeating-linear-gradient(90deg, var(--foreground) 0 2px, transparent 2px 8px); }
+.editorial-grid { background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 18px 18px; }
+.diagonal-ink { background: repeating-linear-gradient(135deg, var(--foreground) 0 1px, transparent 1px 8px); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .flip-story { transform-style: preserve-3d; transition: transform 250ms ease-out, background-color 100ms ease-out; }
+  .flip-story:hover { transform: perspective(900px) rotateY(-2deg) translateY(-3px); background: var(--card); }
+  .ink-link { background-image: linear-gradient(var(--foreground), var(--foreground)); background-position: 100% 100%; background-repeat: no-repeat; background-size: 0 1px; transition: background-size 150ms ease-out, background-position 0ms 150ms; }
+  .ink-link:hover { background-position: 0 100%; background-size: 100% 1px; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
