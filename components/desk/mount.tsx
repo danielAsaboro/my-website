@@ -131,7 +131,7 @@ export function DeskMount(props: Omit<DeskProps, "tier">) {
   }, []);
 
   return (
-    <div aria-hidden="true" className="desk-backdrop fixed inset-0 z-0">
+    <div aria-hidden="true" className="desk-backdrop fixed inset-0 z-0" data-still={tier === "none" || undefined}>
       <div className="desk-stage" data-ready={ready || undefined}>
         {tier && tier !== "none" ? <Desk {...props} {...(screen ?? {})} tier={tier} /> : null}
       </div>

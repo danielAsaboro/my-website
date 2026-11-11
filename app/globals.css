@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --background: oklch(0.96 0.012 88);
-  --foreground: oklch(0.17 0 0);
-  --card: oklch(0.985 0.008 88);
-  --card-foreground: oklch(0.17 0 0);
-  --popover: oklch(0.99 0.006 88);
-  --popover-foreground: oklch(0.17 0 0);
-  --primary: oklch(0.17 0 0);
-  --primary-foreground: oklch(0.96 0.012 88);
-  --secondary: oklch(0.91 0.012 88);
-  --secondary-foreground: oklch(0.2 0 0);
-  --muted: oklch(0.9 0.01 88);
-  --muted-foreground: oklch(0.38 0 0);
-  --accent: oklch(0.85 0.012 88);
-  --accent-foreground: oklch(0.17 0 0);
-  --border: oklch(0.48 0 0);
-  --ring: oklch(0.17 0 0);
+  --background: #0f0e0d;
+  --foreground: #f4efe6;
+  --card: #1b1917;
+  --card-foreground: #f4efe6;
+  --popover: #1b1917;
+  --popover-foreground: #f4efe6;
+  --primary: #f4efe6;
+  --primary-foreground: #12100e;
+  --secondary: #23201d;
+  --secondary-foreground: #f4efe6;
+  --muted: #23201d;
+  --muted-foreground: #b8b0a2;
+  --accent: #2c2825;
+  --accent-foreground: #f4efe6;
+  --border: #5a534a;
+  --ring: #f4efe6;
   --radius: 0;
   --red: #e0432b;
 }
@@ -70,7 +70,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-
 .home { color: #f6f1e7; background: #0a0908; min-height: 100svh; }
 .home ::selection { background: var(--red); color: #fff; }
 .home a:focus-visible, .home button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.desk-backdrop { background: radial-gradient(120% 80% at 50% 30%, #2a1c12 0%, #0a0908 70%); }
+/* A soft, out-of-focus still of the studio sits behind the scene until it has loaded, and stays if 3D is off. */
+.desk-backdrop { background: #0a0908; overflow: hidden; }
+.desk-backdrop::before { content: ""; position: absolute; inset: -6%; background: url("/poster.webp") center 30% / cover no-repeat; filter: blur(22px) brightness(.8); }
+.desk-backdrop[data-still]::before { inset: 0; filter: brightness(.82); }
 .panel { will-change: opacity, transform; }
 .desk-stage { position: absolute; inset: 0; opacity: 0; transform: scale(1.04); transition: opacity 1400ms ease, transform 2200ms cubic-bezier(.2, .7, .2, 1); }
 .desk-stage[data-ready] { opacity: 1; transform: none; }

@@ -149,7 +149,7 @@ const Steel = () => <meshStandardMaterial color="#141516" metalness={0.75} rough
 const Plastic = ({ color = "#111112", roughness = 0.45 }: { color?: string; roughness?: number }) => <meshStandardMaterial color={color} roughness={roughness} />;
 
 function useSurface(name: string, repeat: number) {
-  const maps = useTexture({ map: `/textures/${name}_diff.jpg`, normalMap: `/textures/${name}_nor.jpg`, roughnessMap: `/textures/${name}_rough.jpg` });
+  const maps = useTexture({ map: `/textures/${name}_diff.webp`, normalMap: `/textures/${name}_nor.webp`, roughnessMap: `/textures/${name}_rough.webp` });
   return useMemo(() => {
     const out = { map: maps.map.clone(), normalMap: maps.normalMap.clone(), roughnessMap: maps.roughnessMap.clone() };
     Object.values(out).forEach((t) => {

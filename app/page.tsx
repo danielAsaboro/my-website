@@ -31,6 +31,16 @@ const tabs = [
   { id: "contact", label: "Contact" },
 ];
 
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: site.url,
+  jobTitle: site.role,
+  address: { "@type": "PostalAddress", addressLocality: "Lagos", addressCountry: "NG" },
+  sameAs: Object.values(site.links),
+};
+
 export default async function Home() {
   const [{ latest, episodes }, writing, repos] = await Promise.all([getVideos(), getWriting(), getRepos()]);
   const lead = latest[0] ?? episodes[episodes.length - 1];
@@ -44,6 +54,7 @@ export default async function Home() {
 
   return (
     <div className="home">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
       <DeskMount
         thumb={lead ? `/_next/image?url=${encodeURIComponent(lead.thumb)}&w=1920&q=75` : null}
         title={lead?.title ?? ""}
