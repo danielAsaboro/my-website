@@ -47,6 +47,7 @@ export default async function Home() {
       <DeskMount
         thumb={lead ? `/_next/image?url=${encodeURIComponent(lead.thumb)}&w=1920&q=75` : null}
         title={lead?.title ?? ""}
+        headline={writing[0]?.title ?? ""}
         episodes={episodes.map((e) => e.lesson)}
         repos={tools.length ? tools.map((r) => r.name) : ["tools"]}
       />

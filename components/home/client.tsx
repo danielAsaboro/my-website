@@ -145,18 +145,21 @@ export function Reel({ items, label }: { items: ReelItem[]; label: string }) {
     };
   }, [items.length]);
 
-  // Tell the scene which video is in the middle, once the wheel settles and only while this wheel is on screen.
+  // Tell the scene which video is in the middle: when the wheel settles, and when this wheel scrolls into view.
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     const item = items[active];
-    const el = track.current;
-    if (!item || !el) return;
-    const id = setTimeout(() => {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      dispatchEvent(new CustomEvent("screen", { detail: { thumb: item.thumb, title: item.title } }));
-    }, 180);
+    if (!item || !seen) return;
+    const id = setTimeout(() => dispatchEvent(new CustomEvent("screen", { detail: { thumb: item.thumb, title: item.title } })), 180);
     return () => clearTimeout(id);
-  }, [active, items]);
+  }, [active, items, seen]);
 
   const go = (i: number) => {
     const el = track.current;

@@ -12,6 +12,7 @@ import { scene as store } from "@/lib/scene-store";
 export type DeskProps = {
   thumb: string | null;
   title: string;
+  headline: string;
   episodes: string[];
   repos: string[];
   tier: "full" | "lite" | "still";
@@ -44,7 +45,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 // Where the camera is focused right now; depth of field reads it.
 const focus = new THREE.Vector3().copy(SHOTS[0].look);
 
-function Rig({ still }: { still: boolean }) {
+function Rig({ still, drift }: { still: boolean; drift: boolean }) {
   const { camera, size, invalidate } = useThree();
   const pos = useRef(SHOTS[0].pos.clone());
   const look = useRef(SHOTS[0].look.clone());
@@ -69,6 +70,12 @@ function Rig({ still }: { still: boolean }) {
     const ox = portrait ? 0 : SHOTS[i].ox + (SHOTS[i + 1].ox - SHOTS[i].ox) * t;
     const oy = portrait ? 0.2 : SHOTS[i].oy + (SHOTS[i + 1].oy - SHOTS[i].oy) * t;
     targetPos.sub(targetLook).multiplyScalar(portrait ? SHOTS[i].back + (SHOTS[i + 1].back - SHOTS[i].back) * t : 1).add(targetLook);
+    if (drift) {
+      // a slow handheld sway, so the room never sits completely frozen
+      const now = performance.now() / 1000;
+      targetPos.x += Math.sin(now * 0.31) * 0.018;
+      targetPos.y += Math.sin(now * 0.23 + 1.3) * 0.01;
+    }
     if (!still) {
       targetPos.x += store.pointerX * 0.06;
       targetPos.y -= store.pointerY * 0.03;
@@ -88,7 +95,7 @@ function Rig({ still }: { still: boolean }) {
     }
     camera.position.copy(pos.current);
     camera.lookAt(look.current);
-    if (pos.current.distanceToSquared(targetPos) > 1e-5 || look.current.distanceToSquared(targetLook) > 1e-5) invalidate();
+    if (drift || pos.current.distanceToSquared(targetPos) > 1e-5 || look.current.distanceToSquared(targetLook) > 1e-5) invalidate();
   });
 
   return null;
@@ -417,6 +424,22 @@ function Monitor({ thumb, title, episodes }: { thumb: string | null; title: stri
         ))}
         <pointLight position={[0, 0, -MON_R + 0.35]} color="#ffe9dc" intensity={0.5} distance={2.4} decay={2} />
       </group>
+      {/* light bar clipped to the top of the panel */}
+      <group position={[0, cy + MON_H / 2 + 0.026, MON_Z + 0.012]}>
+        <mesh castShadow rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.011, 0.011, 0.46, 24]} />
+          <Plastic color="#121213" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, -0.009, 0.006]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.004, 0.004, 0.42, 12]} />
+          <meshBasicMaterial color="#fff0d8" toneMapped={false} />
+        </mesh>
+        <mesh castShadow position={[0, -0.012, -0.03]}>
+          <boxGeometry args={[0.05, 0.03, 0.05]} />
+          <Plastic color="#121213" roughness={0.4} />
+        </mesh>
+        <pointLight position={[0, -0.06, 0.12]} color="#ffe6c2" intensity={0.35} distance={1.1} decay={2} />
+      </group>
     </group>
   );
 }
@@ -734,6 +757,102 @@ function Room() {
   );
 }
 
+function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number) {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] = `${lines[maxLines - 1].replace(/[\s.,;:]+\S*$/, "")}…`;
+  }
+  return lines;
+}
+
+// A framed front page of The Daniel Post on the wall, carrying the newest headline.
+function FramedPrint({ headline }: { headline: string }) {
+  const texture = useCanvasTexture(
+    (ctx, w, h, f) => {
+      ctx.fillStyle = "#f3ecdd";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#161514";
+      ctx.textAlign = "center";
+      ctx.font = `700 92px ${f.serif}`;
+      ctx.fillText("The Daniel Post", w / 2, 150);
+      ctx.fillRect(60, 186, w - 120, 6);
+      ctx.fillRect(60, 202, w - 120, 2);
+      ctx.textAlign = "left";
+      ctx.font = `700 78px ${f.serif}`;
+      const lines = wrapText(ctx, headline || "Field notes", w - 120, 4);
+      lines.forEach((l, i) => ctx.fillText(l, 60, 318 + i * 90));
+      let y = 318 + lines.length * 90 - 30;
+      ctx.fillRect(60, y, w - 120, 2);
+      y += 46;
+      ctx.fillStyle = "#b3ab9a";
+      const colW = (w - 120 - 44) / 2;
+      for (let c = 0; c < 2; c++) for (let yy = y, n = 0; yy < h - 70; yy += 24, n++) ctx.fillRect(60 + c * (colW + 44), yy, n % 7 === 6 ? colW * 0.55 : colW, 9);
+    },
+    960,
+    1280,
+    headline,
+  );
+  return (
+    <group position={[-0.84, 1.74, -0.75]} scale={0.78}>
+      <mesh castShadow position={[0, 0, 0.012]}>
+        <boxGeometry args={[0.5, 0.66, 0.024]} />
+        <meshStandardMaterial color="#101011" roughness={0.45} />
+      </mesh>
+      <mesh position={[0, 0, 0.0245]}>
+        <planeGeometry args={[0.46, 0.62]} />
+        <meshStandardMaterial color="#f4f1ea" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0, 0.025]}>
+        <planeGeometry args={[0.36, 0.48]} />
+        <meshStandardMaterial key={texture ? "print" : "blank"} map={texture ?? undefined} color={texture ? "#ffffff" : "#f3ecdd"} roughness={0.85} />
+      </mesh>
+      {/* glazing */}
+      <mesh position={[0, 0, 0.0256]}>
+        <planeGeometry args={[0.46, 0.62]} />
+        <meshPhysicalMaterial color="#000000" transparent opacity={0.08} roughness={0.05} clearcoat={1} />
+      </mesh>
+    </group>
+  );
+}
+
+// Low sun through blinds: a spot light wearing a striped mask, thrown across the wall.
+function Blinds() {
+  const mask = useCanvasTexture(
+    (ctx, w, h) => {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, w, h);
+      ctx.filter = "blur(5px)";
+      ctx.fillStyle = "#fff";
+      ctx.transform(1, -0.12, 0, 1, 0, h * 0.06);
+      for (let i = 0; i < 8; i++) ctx.fillRect(w * 0.14, h * 0.14 + i * h * 0.094, w * 0.72, h * 0.052);
+    },
+    512,
+    512,
+    "blinds",
+  );
+  const [aim] = useState(() => {
+    const o = new THREE.Object3D();
+    o.position.set(0.1, 2.1, -0.76);
+    return o;
+  });
+  return (
+    <group>
+      <primitive object={aim} />
+      <spotLight position={[-3.4, 2.5, 2.4]} target={aim} map={mask ?? undefined} castShadow color="#ffc27a" intensity={mask ? 42 : 0} angle={0.36} penumbra={0.15} decay={1.6} distance={14} shadow-mapSize={[512, 512]} shadow-bias={-0.0005} />
+    </group>
+  );
+}
+
 const SUN = new THREE.Vector3(-2.6, 3.4, 2.4);
 
 // Window light from the left. The pointer shifts it a little, so the shadows lean with it.
@@ -757,10 +876,21 @@ function KeyLight({ mapSize, still }: { mapSize: number; still: boolean }) {
   );
 }
 
-function Studio({ thumb, title, episodes, repos }: Omit<DeskProps, "tier">) {
+// Mounted only once everything above it has loaded; tells the page to fade the scene in.
+function Ready() {
+  useEffect(() => {
+    store.ready = true;
+    dispatchEvent(new Event("sceneready"));
+  }, []);
+  return null;
+}
+
+function Studio({ thumb, title, headline, episodes, repos }: Omit<DeskProps, "tier">) {
   return (
     <group>
       <Room />
+      <FramedPrint headline={headline} />
+      <Blinds />
       <StandingDesk />
       <Monitor thumb={thumb} title={title} episodes={episodes} />
       <Laptop repos={repos} />
@@ -794,11 +924,12 @@ export default function DeskScene({ tier, ...content }: DeskProps) {
       <hemisphereLight args={["#aab6c8", "#3a2a1c", 0.55]} />
       <directionalLight position={[2.5, 2.2, 2.5]} intensity={0.5} color="#c9d6ff" />
       <KeyLight mapSize={lite ? 1024 : 2048} still={still} />
-      <Rig still={still} />
+      <Rig still={still} drift={tier === "full"} />
       <Suspense fallback={null}>
         {/* Reflections come from a photograph of a real room. */}
         <Environment files="/hdri/room.hdr" environmentIntensity={0.55} />
         <Studio {...content} />
+        <Ready />
       </Suspense>
       {tier === "full" ? (
         <EffectComposer multisampling={4} enableNormalPass={false}>

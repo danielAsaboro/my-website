@@ -26,6 +26,7 @@ function detect(): Tier {
 
 export function DeskMount(props: Omit<DeskProps, "tier">) {
   const [tier, setTier] = useState<Tier | null>(null);
+  const [ready, setReady] = useState(false);
   const [screen, setScreen] = useState<{ thumb: string; title: string } | null>(null);
 
   // The wheel of videos tells the monitor what to show.
@@ -34,8 +35,23 @@ export function DeskMount(props: Omit<DeskProps, "tier">) {
       const { thumb, title } = (e as CustomEvent<{ thumb: string; title: string }>).detail;
       setScreen({ thumb: `/_next/image?url=${encodeURIComponent(thumb)}&w=1920&q=75`, title });
     };
+    const onReady = () => setReady(true);
+    // Thick glass catches the light where the pointer is.
+    const onGlass = (e: PointerEvent) => {
+      const glass = (e.target as Element | null)?.closest?.<HTMLElement>(".glass");
+      if (!glass) return;
+      const r = glass.getBoundingClientRect();
+      glass.style.setProperty("--gx", `${e.clientX - r.left}px`);
+      glass.style.setProperty("--gy", `${e.clientY - r.top}px`);
+    };
     addEventListener("screen", onScreen);
-    return () => removeEventListener("screen", onScreen);
+    addEventListener("sceneready", onReady);
+    addEventListener("pointermove", onGlass, { passive: true });
+    return () => {
+      removeEventListener("screen", onScreen);
+      removeEventListener("sceneready", onReady);
+      removeEventListener("pointermove", onGlass);
+    };
   }, []);
 
   // The page text is already on screen; the scene loads once the browser is idle.
@@ -116,7 +132,10 @@ export function DeskMount(props: Omit<DeskProps, "tier">) {
 
   return (
     <div aria-hidden="true" className="desk-backdrop fixed inset-0 z-0">
-      {tier && tier !== "none" ? <Desk {...props} {...(screen ?? {})} tier={tier} /> : null}
+      <div className="desk-stage" data-ready={ready || undefined}>
+        {tier && tier !== "none" ? <Desk {...props} {...(screen ?? {})} tier={tier} /> : null}
+      </div>
+      {tier && tier !== "none" && !ready ? <div className="desk-loading" /> : null}
     </div>
   );
 }
