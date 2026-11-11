@@ -1,29 +1,155 @@
 import Link from "next/link";
-import { SiteHeader } from "@/components/site-header";
-import { posts } from "@/lib/posts";
+import { DeskMount } from "@/components/desk/mount";
+import { Linked, LiveDate, Player } from "@/components/home/client";
+import { getRepos, getVideos, getWriting } from "@/lib/feeds";
+import { site } from "@/lib/site";
 
-export default function Home() {
-  const [lead, ...rest] = posts;
-  const topics = [
-    { id: "software", number: "01", name: "Software", line: "Engineering decisions, architecture, bugs, and what the code teaches after it ships.", mark: "{ }", story: "The Work Around the Code Is the Work", slug: "the-work-around-the-code-is-the-work" },
-    { id: "devrel", number: "02", name: "DevRel", line: "Documentation, developer experience, community, and the work of making tools legible.", mark: "↗", story: "Writing for Builders Is Product Engineering", slug: "writing-for-builders-is-product-engineering" },
-    { id: "ai-tools", number: "03", name: "AI & Tools", line: "Field tests from working with models, agents, and the new interfaces around software.", mark: "◎", story: "Capability Without Constraints Is Not Agency", slug: "capability-without-constraints-is-not-agency" },
-    { id: "building", number: "04", name: "Building", line: "Work logs, product experiments, launch notes, failures, and unfinished things worth sharing.", mark: "///", story: "Capability Without Constraints Is Not Agency", slug: "capability-without-constraints-is-not-agency" },
-    { id: "writing", number: "05", name: "Writing", line: "Essays on technology, creativity, attention, and the ideas I cannot leave alone.", mark: "¶", story: "The Work Around the Code Is the Work", slug: "the-work-around-the-code-is-the-work" },
-    { id: "open-source", number: "06", name: "Open Source", line: "Repositories, useful fragments, collaborations, and lessons from building in the open.", mark: "⌘", story: "Browse the working archive", slug: "https://github.com/danielAsaboro" },
-  ];
-  return <><SiteHeader/><main className="mx-auto max-w-[1500px] px-4 pb-16 sm:px-8">
-    <section aria-labelledby="lead-story" className="grid border-b border-foreground py-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(250px,.9fr)] lg:divide-x lg:divide-foreground lg:py-8">
-      <article className="pb-7 lg:pr-8 lg:pb-0"><div className="mb-4 flex items-center gap-3 font-sans text-[10px] font-semibold uppercase tracking-[.15em]"><span className="bg-foreground px-2 py-1 text-background">Lead story</span><span>{lead.category}</span></div><h1 id="lead-story" className="max-w-[1100px] text-[clamp(3.35rem,8.6vw,9.25rem)] font-bold leading-[.82] tracking-[-.065em]">{lead.title}</h1><div className="mt-7 grid gap-5 border-t border-foreground pt-4 sm:grid-cols-[1fr_auto]"><p className="max-w-3xl text-base leading-7 sm:text-xl sm:leading-8">{lead.dek}</p><div className="font-sans text-[10px] uppercase leading-5 tracking-[.12em] sm:text-right"><p>By Asaboro Daniel</p><p>{lead.date}</p><p>{lead.readTime}</p></div></div><Link href={`/blog/${lead.slug}`} className="mt-6 inline-flex min-h-11 items-center border border-foreground bg-foreground px-5 font-sans text-xs font-semibold uppercase tracking-[.12em] text-background transition-[transform] duration-100 active:translate-y-px">Continue reading →</Link></article>
-      <aside className="border-t border-foreground pt-7 lg:border-t-0 lg:pl-8 lg:pt-0"><p className="font-sans text-[10px] font-bold uppercase tracking-[.16em]">From the editor&apos;s desk</p><p className="mt-6 text-3xl font-bold leading-[1.02] tracking-[-.035em] sm:text-4xl">I build software, help developers use it, and write to understand the rest.</p><div className="my-7 h-24 border-y border-foreground py-3"><div className="h-full bg-[repeating-linear-gradient(90deg,var(--foreground)_0,var(--foreground)_1px,transparent_1px,transparent_7px)] opacity-40" aria-hidden="true" /></div><p id="about" className="text-sm leading-6">Asaboro Daniel is a software developer and DevRel practitioner based in Lagos. This is an occasional paper about technology, craft, community, and work in progress.</p></aside>
-    </section>
-    <section aria-label="Visual edition marker" className="grid min-h-56 border-b border-foreground md:grid-cols-[1fr_1.5fr_1fr] md:divide-x md:divide-foreground">
-      <div className="halftone-orbit min-h-56" aria-hidden="true" />
-      <div className="flex flex-col justify-between border-y border-foreground p-6 text-center md:border-y-0 sm:p-8"><p className="font-sans text-[10px] font-bold uppercase tracking-[.18em]">The territory</p><p className="text-[clamp(2.2rem,5vw,5rem)] font-bold leading-[.9] tracking-[-.055em]">Code is the beat.<br/>Everything around it is the story.</p><p className="font-sans text-[10px] uppercase tracking-[.15em]">Six desks · One working notebook</p></div>
-      <div className="editorial-grid relative min-h-56 overflow-hidden" aria-hidden="true"><span className="absolute inset-0 grid place-items-center font-sans text-[8rem] font-black tracking-[-.12em] sm:text-[11rem]">AD</span></div>
-    </section>
-    <section id="latest" aria-labelledby="latest-heading" className="py-8"><div className="mb-5 flex items-end justify-between border-b-4 border-double border-foreground pb-3"><h2 id="latest-heading" className="text-4xl font-bold tracking-[-.045em] sm:text-6xl">Latest dispatches</h2><p className="hidden font-sans text-[10px] uppercase tracking-[.14em] sm:block">Turn the page ↓</p></div><div className="grid divide-y divide-foreground border-b border-foreground md:grid-cols-3 md:divide-x md:divide-y-0">{rest.map((post)=><Link key={post.slug} href={`/blog/${post.slug}`} className="flip-story group block min-h-80 p-5 focus-visible:z-10 sm:p-7"><div className="flex items-center justify-between font-sans text-[10px] uppercase tracking-[.12em]"><span>{post.category}</span><span>{post.issue}</span></div><h3 className="mt-12 text-3xl font-bold leading-[1.02] tracking-[-.04em] sm:text-4xl">{post.title}</h3><p className="mt-5 text-sm leading-6">{post.dek}</p><p className="mt-8 font-sans text-[10px] font-semibold uppercase tracking-[.14em] group-hover:underline">Read story →</p></Link>)}</div></section>
-    <section aria-labelledby="topics-heading" className="pb-10"><div className="rule-double flex items-end justify-between border-b border-foreground py-4"><h2 id="topics-heading" className="text-4xl font-bold tracking-[-.045em] sm:text-6xl">The desks</h2><p className="font-sans text-[10px] uppercase tracking-[.14em]">Topics in rotation</p></div><div className="grid md:grid-cols-2 xl:grid-cols-3">{topics.map((topic, index)=><article id={topic.id} key={topic.id} className={`group min-h-80 border-b border-foreground p-5 sm:p-7 ${index % 3 !== 2 ? "xl:border-r" : ""} ${index % 2 === 0 ? "md:border-r xl:border-r" : "md:border-r-0"}`}><div className="flex items-start justify-between"><span className="font-sans text-xs font-bold tracking-[.15em]">{topic.number}</span><span className="font-sans text-5xl font-black tracking-[-.12em]" aria-hidden="true">{topic.mark}</span></div><h3 className="mt-12 text-4xl font-bold tracking-[-.05em] sm:text-5xl">{topic.name}</h3><p className="mt-4 max-w-md text-sm leading-6">{topic.line}</p>{topic.slug.startsWith("http")?<a href={topic.slug} target="_blank" rel="noreferrer" className="ink-link mt-7 inline-flex min-h-10 items-center font-sans text-[10px] font-bold uppercase tracking-[.14em]">{topic.story} ↗</a>:<Link href={`/blog/${topic.slug}`} className="ink-link mt-7 inline-flex min-h-10 items-center font-sans text-[10px] font-bold uppercase tracking-[.14em]">{topic.story} →</Link>}</article>)}</div></section>
-    <section className="grid border-y-4 border-double border-foreground lg:grid-cols-[1.1fr_1.9fr]"><div className="diagonal-ink min-h-72 border-b border-foreground lg:border-b-0 lg:border-r" aria-hidden="true"/><div className="p-6 sm:p-10"><p className="font-sans text-[10px] font-bold uppercase tracking-[.17em]">On the workbench · July 2026</p><h2 className="mt-8 max-w-4xl text-[clamp(2.7rem,6vw,6rem)] font-bold leading-[.9] tracking-[-.06em]">Building, explaining, and testing ideas in the open.</h2><div className="mt-9 grid gap-6 border-t border-foreground pt-5 sm:grid-cols-3"><div><p className="font-sans text-[10px] font-bold uppercase tracking-[.13em]">Learning</p><p className="mt-2 text-sm leading-6">Better systems for AI-assisted software work.</p></div><div><p className="font-sans text-[10px] font-bold uppercase tracking-[.13em]">Shipping</p><p className="mt-2 text-sm leading-6">Developer experiences with shorter feedback loops.</p></div><div><p className="font-sans text-[10px] font-bold uppercase tracking-[.13em]">Writing</p><p className="mt-2 text-sm leading-6">Notes from the edge between code and communication.</p></div></div></div></section>
-  </main><footer className="border-t-4 border-double border-foreground px-4 py-8 font-sans text-[10px] uppercase tracking-[.13em] sm:px-8"><div className="mx-auto flex max-w-[1500px] flex-col justify-between gap-3 sm:flex-row"><p>© 2026 Asaboro Daniel</p><p>Made with code, type, and unfinished thoughts.</p></div></footer></>;
+export const revalidate = 3600;
+
+const monthYear = (iso: string) => new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" }).format(new Date(iso));
+const dayMonth = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(iso));
+const ext = { target: "_blank", rel: "noreferrer" } as const;
+
+const section = "flex min-h-[100svh] items-end px-4 pb-6 pt-[46svh] md:items-center md:px-12 md:py-28 lg:px-20";
+const panel = "panel w-full md:max-w-[min(38vw,34rem)]";
+const right = `${panel} md:ml-auto`;
+const h2 = "font-display text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[.92] tracking-[-.045em]";
+const row = "group flex items-baseline gap-4 border-t border-foreground/20 py-3 text-[15px] leading-snug md:text-base";
+const meta = "shrink-0 font-display text-[13px] tabular-nums text-foreground/60";
+
+export default async function Home() {
+  const [{ latest, episodes }, writing, repos] = await Promise.all([getVideos(), getWriting(), getRepos()]);
+  const lead = latest[0] ?? episodes[episodes.length - 1];
+  const moreVideos = latest.slice(1, 4);
+  const tools = repos.slice(0, 6);
+  const pieces = writing.slice(0, 6);
+
+  return (
+    <>
+      <DeskMount
+        thumb={lead ? `/_next/image?url=${encodeURIComponent(lead.thumb)}&w=1080&q=75` : null}
+        tapes={episodes.length || 11}
+        cartridges={tools.length || 6}
+        headline={pieces[0]?.title ?? ""}
+      />
+
+      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between px-4 py-4 font-display text-[13px] font-semibold md:px-12 lg:px-20">
+        <a href="#top" className="tracking-[-.01em]">{site.name}</a>
+        <nav aria-label="Sections" className="hidden gap-6 md:flex">
+          <a className="ink-link" href="#video">Video</a>
+          <a className="ink-link" href="#series">Series</a>
+          <a className="ink-link" href="#writing">Writing</a>
+          <a className="ink-link" href="#tools">Tools</a>
+          <a className="ink-link" href="#contact">Contact</a>
+        </nav>
+        <span className="tabular-nums text-foreground/70"><LiveDate /></span>
+      </header>
+
+      <main className="relative z-10">
+        <section id="top" data-shot data-side="none" className="flex min-h-[100svh] items-end px-4 pb-6 pt-[46svh] md:px-12 md:pb-14 lg:px-20">
+          <div className="panel w-full">
+            <h1 className="font-display text-[clamp(3.6rem,11.6vw,13rem)] font-extrabold leading-[.82] tracking-[-.065em] md:whitespace-nowrap">
+              Daniel<br className="md:hidden" /> Asaboro
+            </h1>
+            <div className="mt-5 flex flex-col gap-4 md:mt-6 md:flex-row md:items-baseline md:justify-between">
+              <p className="font-display text-lg font-semibold md:text-xl">
+                {site.role} <span className="text-[var(--red)]">●</span> {site.city}
+              </p>
+              <p className="text-lg leading-snug md:text-xl">{site.line}</p>
+              <div className="flex flex-wrap gap-x-6 gap-y-2 font-display text-[15px] font-semibold">
+                <a className="ink-link" href={site.links.youtube} {...ext}>YouTube ↗</a>
+                <a className="ink-link" href={site.links.x} {...ext}>X ↗</a>
+                <a className="ink-link" href={site.links.github} {...ext}>GitHub ↗</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="video" data-shot data-side="left" className={section}>
+          <div className={panel}>
+            <h2 className={h2}>Video</h2>
+            {lead ? (
+              <div className="mt-6 flex flex-col gap-4 md:flex-col-reverse md:gap-6">
+                <Player id={lead.id} title={lead.title} thumb={lead.thumb} />
+                <p className="text-xl font-bold leading-tight md:text-3xl md:leading-[1.1]">{lead.title}</p>
+              </div>
+            ) : null}
+            <div className="mt-6 md:mt-8">
+              {moreVideos.map((v) => (
+                <a key={v.id} href={v.url} {...ext} className={row}>
+                  <span className="flex-1 group-hover:underline">{v.title}</span>
+                  <span className={meta}>{dayMonth(v.published)}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="series" data-shot data-side="left" className={section}>
+          <div className={panel}>
+            <h2 className={h2}>{site.series.name}</h2>
+            <div className="mt-6">
+              {episodes.map((e, i) => (
+                <Linked key={e.id} kind="tape" index={i} href={e.url} className={`${row} py-2.5`}>
+                  <span className={`${meta} w-7 text-[var(--red)]`}>{String(e.number).padStart(2, "0")}</span>
+                  <span className="flex-1 group-hover:underline">{e.lesson}</span>
+                </Linked>
+              ))}
+            </div>
+            <a className="ink-link mt-6 inline-block font-display text-[15px] font-semibold" href={site.series.url} {...ext}>bringaihome.xyz ↗</a>
+          </div>
+        </section>
+
+        <section id="writing" data-shot data-side="right" className={section}>
+          <div className={right}>
+            <h2 className={`${h2} font-serif tracking-[-.06em]`}>The Daniel Post</h2>
+            <div className="mt-6">
+              {pieces.map((w) =>
+                w.external ? (
+                  <a key={w.url} href={w.url} {...ext} className={row}>
+                    <span className="flex-1 font-serif group-hover:underline">{w.title}</span>
+                    <span className={meta}>{monthYear(w.date)}</span>
+                  </a>
+                ) : (
+                  <Link key={w.url} href={w.url} className={row}>
+                    <span className="flex-1 font-serif group-hover:underline">{w.title}</span>
+                    <span className={meta}>{monthYear(w.date)}</span>
+                  </Link>
+                ),
+              )}
+            </div>
+            <a className="ink-link mt-6 inline-block font-display text-[15px] font-semibold" href={site.links.hashnode} {...ext}>All writing ↗</a>
+          </div>
+        </section>
+
+        <section id="tools" data-shot data-side="left" className={section}>
+          <div className={panel}>
+            <h2 className={h2}>Tools</h2>
+            <div className="mt-6">
+              {tools.map((r, i) => (
+                <Linked key={r.name} kind="cartridge" index={i} href={r.homepage ?? r.url} className={`${row} flex-col gap-1`}>
+                  <span className="font-display text-lg font-bold tracking-[-.02em] group-hover:underline">{r.name}</span>
+                  <span className="line-clamp-2 text-[15px] text-foreground/75">{r.description}</span>
+                </Linked>
+              ))}
+            </div>
+            <a className="ink-link mt-6 inline-block font-display text-[15px] font-semibold" href={site.links.github} {...ext}>All repos ↗</a>
+          </div>
+        </section>
+
+        <section id="contact" data-shot data-side="right" className={section}>
+          <div className={right}>
+            <h2 className={h2}>Say hello</h2>
+            <div className="mt-6 font-display text-2xl font-bold tracking-[-.03em] md:text-3xl">
+              <a className={row} href={site.links.x} {...ext}><span className="flex-1 group-hover:underline">X</span><span className={meta}>@DisturbedCoin</span></a>
+              <a className={row} href={site.links.youtube} {...ext}><span className="flex-1 group-hover:underline">YouTube</span></a>
+              <a className={row} href={site.links.github} {...ext}><span className="flex-1 group-hover:underline">GitHub</span></a>
+              <a className={row} href={site.links.linkedin} {...ext}><span className="flex-1 group-hover:underline">LinkedIn</span></a>
+              <Link className={row} href="/about"><span className="flex-1 group-hover:underline">About</span></Link>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
+  );
 }

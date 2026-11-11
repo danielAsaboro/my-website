@@ -18,6 +18,7 @@
   --border: oklch(0.48 0 0);
   --ring: oklch(0.17 0 0);
   --radius: 0;
+  --red: #e0432b;
 }
 
 @theme inline {
@@ -34,6 +35,7 @@
   --color-ring: var(--ring);
   --font-sans: var(--font-libre-franklin);
   --font-serif: var(--font-libre-baskerville);
+  --font-display: var(--font-bricolage);
 }
 
 * { box-sizing: border-box; }
@@ -63,3 +65,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Home: text sits on the lit desk. On phones each block is a sheet laid over the lower half. */
+.desk-backdrop { background: #e9e1d0; }
+@media (max-width: 767px) {
+  .panel { background: #fbf7ee; padding: 1.25rem 1.1rem 1.4rem; box-shadow: 0 -1px 0 rgb(0 0 0 / .08), 0 24px 50px -20px rgb(0 0 0 / .45); }
+}
+.haze-top { position: absolute; inset: 0 0 auto 0; height: 6rem; pointer-events: none; background: linear-gradient(#e9e1d0 20%, transparent); }
+.haze { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 500ms ease; display: none; }
+@media (min-width: 768px) {
+  .haze { display: block; }
+  .haze-l { opacity: var(--haze-l, 0); background: linear-gradient(90deg, #e7dcc6 0, #e7dcc6 30%, transparent 62%); }
+  .haze-r { opacity: var(--haze-r, 0); background: linear-gradient(270deg, #e7dcc6 0, #e7dcc6 30%, transparent 62%); }
+}
