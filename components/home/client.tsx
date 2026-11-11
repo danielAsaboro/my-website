@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { setHover, type HoverKind } from "@/lib/scene-store";
 
 export function LiveDate() {
   const [label, setLabel] = useState("");
@@ -24,7 +23,7 @@ export function Island({ tabs }: { tabs: { id: string; label: string }[] }) {
   const pill = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const onShot = (e: Event) => setActive((e as CustomEvent<number>).detail - 1);
+    const onShot = (e: Event) => setActive((e as CustomEvent<number>).detail);
     addEventListener("shotchange", onShot);
     return () => removeEventListener("shotchange", onShot);
   }, []);
@@ -108,23 +107,5 @@ export function Player({ id, title, thumb }: { id: string; title: string; thumb:
           )
         : null}
     </>
-  );
-}
-
-// A row in the page that lifts its matching object on the desk while hovered or focused.
-export function Linked({ kind, index, href, className, children }: { kind: HoverKind; index: number; href: string; className?: string; children: ReactNode }) {
-  const external = href.startsWith("http");
-  return (
-    <a
-      href={href}
-      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-      className={className}
-      onPointerEnter={() => setHover(kind, index)}
-      onPointerLeave={() => setHover(null)}
-      onFocus={() => setHover(kind, index)}
-      onBlur={() => setHover(null)}
-    >
-      {children}
-    </a>
   );
 }

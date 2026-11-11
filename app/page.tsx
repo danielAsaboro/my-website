@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DeskMount } from "@/components/desk/mount";
-import { Island, Linked, LiveDate, Player } from "@/components/home/client";
+import { Island, LiveDate, Player } from "@/components/home/client";
 import { getRepos, getVideos, getWriting } from "@/lib/feeds";
 import { site } from "@/lib/site";
 
@@ -18,9 +18,12 @@ const row = "row group flex items-baseline gap-4";
 const meta = "shrink-0 font-display text-[13px] tabular-nums text-white/55";
 const more = "chip mt-5 inline-flex";
 
+const lede = "mt-4 text-[17px] leading-[1.5] text-white/85 md:text-lg";
+const num = "mb-4 font-display text-[13px] font-bold tabular-nums text-[var(--red)]";
+
 const tabs = [
+  { id: "story", label: "Story" },
   { id: "video", label: "Video" },
-  { id: "series", label: "Series" },
   { id: "writing", label: "Writing" },
   { id: "tools", label: "Tools" },
   { id: "contact", label: "Contact" },
@@ -35,12 +38,7 @@ export default async function Home() {
 
   return (
     <div className="home">
-      <DeskMount
-        thumb={lead ? `/_next/image?url=${encodeURIComponent(lead.thumb)}&w=1080&q=75` : null}
-        episodes={episodes.length || 11}
-        repos={tools.length ? tools.map((r) => r.name) : ["tools"]}
-        headline={pieces[0]?.title ?? ""}
-      />
+      <DeskMount thumb={lead ? `/_next/image?url=${encodeURIComponent(lead.thumb)}&w=1080&q=75` : null} repos={tools.length ? tools.map((r) => r.name) : ["tools"]} />
 
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-center px-3 pt-3 md:justify-between md:px-10 md:pt-5 lg:px-16">
         <a href="#top" className="chip pointer-events-auto hidden md:inline-flex">{site.name}</a>
@@ -54,7 +52,7 @@ export default async function Home() {
       </header>
 
       <main className="relative z-10">
-        <section id="top" data-shot data-side="none" className="flex min-h-[100svh] items-end px-3 pb-4 pt-[44svh] md:px-10 md:pb-10 lg:px-16">
+        <section id="top" data-shot data-tab="-1" className="flex min-h-[100svh] items-end px-3 pb-4 pt-[44svh] md:px-10 md:pb-10 lg:px-16">
           <div className="panel w-full">
             <h1 className="font-display text-[clamp(3.4rem,11.4vw,12.5rem)] font-extrabold leading-[.82] tracking-[-.065em] md:whitespace-nowrap">
               Daniel<br className="md:hidden" /> Asaboro
@@ -73,13 +71,44 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="video" data-shot data-side="left" className={section}>
+        <section id="story" data-shot data-tab="0" className={section}>
+          <div className={right}>
+            <p className={num}>01</p>
+            <h2 className={h2}>I started with words.</h2>
+            <p className={lede}>Two years of content marketing for SaaS companies. I learned how software is positioned, and how often the explanation collapses the moment a real person tries to use the product.</p>
+          </div>
+        </section>
+
+        <section data-shot data-tab="0" className={section}>
+          <div className={right}>
+            <p className={num}>02</p>
+            <h2 className={h2}>April 2023. I learned to code.</h2>
+            <p className={lede}>Describing other people’s systems was no longer enough. I wanted to understand the machinery.</p>
+            <blockquote className="mt-5 border-l-2 border-[var(--red)] pl-4 font-serif text-lg italic leading-snug md:text-xl">I didn’t leave writing to become a developer. I learned to build so I could understand what was worth writing about.</blockquote>
+          </div>
+        </section>
+
+        <section data-shot data-tab="0" className={section}>
+          <div className={right}>
+            <p className={num}>03</p>
+            <h2 className={h2}>What Developer Relations is.</h2>
+            <p className={lede}>The distance between a team’s internal model of its product and a developer’s lived experience of it. I work in that gap: use the tool, hit what developers hit, then show the way through.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a className="chip" href="#video">On video</a>
+              <a className="chip" href="#writing">In writing</a>
+              <a className="chip" href="#tools">In working code</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="video" data-shot data-tab="1" className={section}>
           <div className={card}>
-            <h2 className={h2}>Video</h2>
+            <p className={num}>04</p>
+            <h2 className={h2}>I show it.</h2>
             {lead ? (
               <div className="mt-5 flex flex-col gap-4 md:flex-col-reverse md:gap-5">
                 <Player id={lead.id} title={lead.title} thumb={lead.thumb} />
-                <p className="text-xl font-bold leading-tight md:text-[1.7rem] md:leading-[1.12]">{lead.title}</p>
+                <p className="text-xl font-bold leading-tight md:text-2xl md:leading-[1.15]">{lead.title}</p>
               </div>
             ) : null}
             <div className="rows mt-5">
@@ -93,24 +122,27 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="series" data-shot data-side="left" className={section}>
-          <div className={card}>
+        <section id="series" data-shot data-tab="1" className={section}>
+          <div className={right}>
+            <p className={num}>05</p>
             <h2 className={h2}>{site.series.name}</h2>
-            <div className="rows mt-5">
-              {episodes.map((e, i) => (
-                <Linked key={e.id} kind="tape" index={i} href={e.url} className={`${row} py-2`}>
+            <p className={lede}>Small apps that move everyday AI work onto your own machine. Every lesson is a video, a written walkthrough and a tested commit.</p>
+            <div className="rows mt-4">
+              {episodes.map((e) => (
+                <a key={e.id} href={e.url} {...ext} className={`${row} py-2`}>
                   <span className="w-7 shrink-0 font-display text-[13px] font-bold tabular-nums text-[var(--red)]">{String(e.number).padStart(2, "0")}</span>
                   <span className="flex-1">{e.lesson}</span>
-                </Linked>
+                </a>
               ))}
             </div>
             <a className={more} href={site.series.url} {...ext}>bringaihome.xyz ↗</a>
           </div>
         </section>
 
-        <section id="writing" data-shot data-side="right" className={section}>
-          <div className={right}>
-            <h2 className={`${h2} font-serif`}>The Daniel Post</h2>
+        <section id="writing" data-shot data-tab="2" className={section}>
+          <div className={card}>
+            <p className={num}>06</p>
+            <h2 className={h2}>I write it down.</h2>
             <div className="rows mt-5">
               {pieces.map((w) =>
                 w.external ? (
@@ -130,24 +162,26 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="tools" data-shot data-side="left" className={section}>
+        <section id="tools" data-shot data-tab="3" className={section}>
           <div className={card}>
-            <h2 className={h2}>Tools</h2>
+            <p className={num}>07</p>
+            <h2 className={h2}>I build it.</h2>
             <div className="rows mt-5">
-              {tools.map((r, i) => (
-                <Linked key={r.name} kind="cartridge" index={i} href={r.homepage ?? r.url} className={`${row} flex-col gap-0.5`}>
+              {tools.map((r) => (
+                <a key={r.name} href={r.homepage ?? r.url} {...ext} className={`${row} flex-col gap-0.5`}>
                   <span className="font-display text-[17px] font-bold tracking-[-.02em]">{r.name}</span>
                   <span className="line-clamp-2 text-[14px] leading-snug text-white/65">{r.description}</span>
-                </Linked>
+                </a>
               ))}
             </div>
             <a className={more} href={site.links.github} {...ext}>All repos ↗</a>
           </div>
         </section>
 
-        <section id="contact" data-shot data-side="right" className={section}>
+        <section id="contact" data-shot data-tab="4" className={section}>
           <div className={right}>
-            <h2 className={h2}>Say hello</h2>
+            <p className={num}>08</p>
+            <h2 className={h2}>The work is public. The conversation can be too.</h2>
             <div className="rows mt-5 font-display text-xl font-bold tracking-[-.03em] md:text-2xl">
               <a className={row} href={site.links.x} {...ext}><span className="flex-1">X</span><span className={meta}>@DisturbedCoin</span></a>
               <a className={row} href={site.links.youtube} {...ext}><span className="flex-1">YouTube</span></a>

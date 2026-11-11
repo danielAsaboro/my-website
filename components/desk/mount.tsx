@@ -41,7 +41,7 @@ export function DeskMount(props: Omit<DeskProps, "tier">) {
   // Scroll position → which shot the camera is on (0 = first section, 1 = second, …).
   useEffect(() => {
     let frame = 0;
-    let last = -1;
+    let last = -2;
     const measure = () => {
       frame = 0;
       const sections = [...document.querySelectorAll<HTMLElement>("[data-shot]")];
@@ -74,10 +74,11 @@ export function DeskMount(props: Omit<DeskProps, "tier">) {
         panel.style.transform = `translate3d(0, ${((1 - inside) * 28).toFixed(1)}px, 0) scale(${(0.97 + inside * 0.03).toFixed(4)})`;
         panel.style.pointerEvents = inside > 0.5 ? "auto" : "none";
       });
-      const index = Math.round(progress);
-      if (index !== last) {
-        last = index;
-        dispatchEvent(new CustomEvent("shotchange", { detail: index }));
+      // Several chapters can share one tab in the pill; each section names its tab.
+      const tab = Number(sections[Math.round(progress)].dataset.tab ?? -1);
+      if (tab !== last) {
+        last = tab;
+        dispatchEvent(new CustomEvent("shotchange", { detail: tab }));
       }
       store.invalidate();
     };
