@@ -41,6 +41,7 @@ export function DeskMount(props: Omit<DeskProps, "tier">) {
   // Scroll position → which shot the camera is on (0 = first section, 1 = second, …).
   useEffect(() => {
     let frame = 0;
+    let last = -1;
     const measure = () => {
       frame = 0;
       const sections = [...document.querySelectorAll<HTMLElement>("[data-shot]")];
@@ -61,10 +62,23 @@ export function DeskMount(props: Omit<DeskProps, "tier">) {
         }
       }
       store.progress = progress;
-      // Haze behind the text column, on whichever side the nearest section puts its text.
-      const near = sections[Math.round(progress)].dataset.side;
-      document.documentElement.style.setProperty("--haze-l", near === "left" ? "1" : "0");
-      document.documentElement.style.setProperty("--haze-r", near === "right" ? "1" : "0");
+      // Each card is fully visible only while its section holds the middle of the screen, so cards never stack.
+      sections.forEach((sec) => {
+        const panel = sec.querySelector<HTMLElement>(".panel");
+        if (!panel) return;
+        const r = sec.getBoundingClientRect();
+        const gap = mid < r.top ? r.top - mid : mid > r.bottom ? mid - r.bottom : 0;
+        const edge = Math.min(mid - r.top, r.bottom - mid);
+        const inside = gap > 0 ? 0 : Math.min(1, edge / (innerHeight * 0.16));
+        panel.style.opacity = inside.toFixed(3);
+        panel.style.transform = `translate3d(0, ${((1 - inside) * 28).toFixed(1)}px, 0) scale(${(0.97 + inside * 0.03).toFixed(4)})`;
+        panel.style.pointerEvents = inside > 0.5 ? "auto" : "none";
+      });
+      const index = Math.round(progress);
+      if (index !== last) {
+        last = index;
+        dispatchEvent(new CustomEvent("shotchange", { detail: index }));
+      }
       store.invalidate();
     };
     const onScroll = () => {
@@ -91,9 +105,6 @@ export function DeskMount(props: Omit<DeskProps, "tier">) {
   return (
     <div aria-hidden="true" className="desk-backdrop fixed inset-0 z-0">
       {tier && tier !== "none" ? <Desk {...props} tier={tier} /> : null}
-      <div className="haze-top" />
-      <div className="haze haze-l" />
-      <div className="haze haze-r" />
     </div>
   );
 }

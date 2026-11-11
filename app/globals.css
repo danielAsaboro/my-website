@@ -66,15 +66,87 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* Home: text sits on the lit desk. On phones each block is a sheet laid over the lower half. */
-.desk-backdrop { background: #e9e1d0; }
-@media (max-width: 767px) {
-  .panel { background: #fbf7ee; padding: 1.25rem 1.1rem 1.4rem; box-shadow: 0 -1px 0 rgb(0 0 0 / .08), 0 24px 50px -20px rgb(0 0 0 / .45); }
+/* ---------- Home: a lit desk at night, with the page laid over it in glass ---------- */
+.home { color: #f6f1e7; background: #0a0908; min-height: 100svh; }
+.home ::selection { background: var(--red); color: #fff; }
+.home a:focus-visible, .home button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.desk-backdrop { background: radial-gradient(120% 80% at 50% 30%, #2a1c12 0%, #0a0908 70%); }
+.panel { will-change: opacity, transform; }
+.home h1 { text-shadow: 0 4px 40px rgb(0 0 0 / .55); }
+
+.glass {
+  position: relative;
+  border-radius: 28px;
+  background: linear-gradient(140deg, rgb(255 255 255 / .13), rgb(255 255 255 / .035) 45%, rgb(255 255 255 / .07)), rgb(18 16 14 / .46);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .34),
+    inset 1px 0 0 rgb(255 255 255 / .1),
+    inset 0 -1px 0 rgb(255 255 255 / .06),
+    inset 0 0 0 1px rgb(255 255 255 / .07),
+    0 1px 2px rgb(0 0 0 / .4),
+    0 40px 80px -30px rgb(0 0 0 / .85);
 }
-.haze-top { position: absolute; inset: 0 0 auto 0; height: 6rem; pointer-events: none; background: linear-gradient(#e9e1d0 20%, transparent); }
-.haze { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 500ms ease; display: none; }
-@media (min-width: 768px) {
-  .haze { display: block; }
-  .haze-l { opacity: var(--haze-l, 0); background: linear-gradient(90deg, #e7dcc6 0, #e7dcc6 30%, transparent 62%); }
-  .haze-r { opacity: var(--haze-r, 0); background: linear-gradient(270deg, #e7dcc6 0, #e7dcc6 30%, transparent 62%); }
+/* a soft sheen across the top edge, the way thick glass catches a lamp */
+.glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 60% at 12% 0%, rgb(255 236 205 / .2), transparent 55%);
+}
+.glass > * { position: relative; }
+
+.rows { display: flex; flex-direction: column; gap: 2px; margin-inline: -.6rem; }
+.row { padding: .7rem .6rem; border-radius: 14px; font-size: 15px; line-height: 1.3; transition: background-color 160ms ease, transform 160ms ease; }
+.row + .row { box-shadow: 0 -1px 0 rgb(255 255 255 / .07); }
+@media (hover: hover) {
+  .row:hover { background: rgb(255 255 255 / .1); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); transform: translateX(3px); }
+  .row:hover + .row { box-shadow: none; }
+}
+
+/* in a layer so Tailwind's `hidden` can still switch a chip off */
+@layer base { .chip { display: inline-flex; } }
+.chip {
+  align-items: center; gap: .5rem; min-height: 2.25rem; padding: 0 .95rem; border-radius: 999px;
+  font-family: var(--font-bricolage), sans-serif; font-size: 13.5px; font-weight: 600; white-space: nowrap;
+  background: rgb(255 255 255 / .1);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), inset 0 0 0 1px rgb(255 255 255 / .08), 0 8px 24px -10px rgb(0 0 0 / .7);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.chip:hover { background: rgb(255 255 255 / .2); transform: translateY(-1px); }
+.chip-solid { background: #f6f1e7; color: #12100e; }
+.chip-solid:hover { background: #fff; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+.island {
+  position: relative; display: flex; align-items: center; padding: 5px; border-radius: 999px;
+  background: rgb(8 8 9 / .82);
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .07), 0 16px 40px -14px rgb(0 0 0 / .9);
+}
+.island-tab { position: relative; z-index: 1; padding: .5rem .85rem; border-radius: 999px; font-family: var(--font-bricolage), sans-serif; font-size: 13.5px; font-weight: 600; color: rgb(255 255 255 / .62); transition: color 200ms ease; }
+.island-tab:hover, .island-tab[aria-current] { color: #fff; }
+.island-thumb {
+  position: absolute; left: 0; top: 5px; bottom: 5px; width: 0; border-radius: 999px; opacity: 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / .26), rgb(255 255 255 / .12));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 4px 14px -4px rgb(0 0 0 / .6);
+  transition: transform 520ms cubic-bezier(.3, 1.35, .45, 1), width 520ms cubic-bezier(.3, 1.35, .45, 1), opacity 200ms ease;
+}
+@media (max-width: 420px) { .island-tab { padding: .5rem .62rem; font-size: 13px; } }
+
+.play-disc { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--red); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 8px 20px -6px rgb(224 67 43 / .7); }
+.play-disc svg { margin-left: 2px; }
+
+.theatre { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 4vmin; background: rgb(5 5 6 / .72); -webkit-backdrop-filter: blur(30px) saturate(140%); backdrop-filter: blur(30px) saturate(140%); animation: theatre-in 260ms ease both; }
+.theatre-frame { position: relative; width: min(100%, 1180px, 150vh); aspect-ratio: 16 / 9; overflow: hidden; border-radius: 22px; background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 60px 140px -30px #000; animation: theatre-pop 420ms cubic-bezier(.2, 1.2, .4, 1) both; }
+.theatre-close { position: absolute; top: 18px; right: 18px; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: #fff; cursor: pointer; background: rgb(255 255 255 / .14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3); }
+@keyframes theatre-in { from { opacity: 0; } }
+@keyframes theatre-pop { from { opacity: 0; transform: scale(.92) translateY(18px); } }
+
+@media (max-width: 767px) {
+  .glass { border-radius: 24px; background: linear-gradient(140deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04)), rgb(14 12 11 / .62); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .island-thumb, .row, .chip { transition: none; }
+  .theatre, .theatre-frame { animation: none; }
 }
