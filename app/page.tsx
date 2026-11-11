@@ -38,7 +38,12 @@ export default async function Home() {
 
   return (
     <div className="home">
-      <DeskMount thumb={lead ? `/_next/image?url=${encodeURIComponent(lead.thumb)}&w=1080&q=75` : null} repos={tools.length ? tools.map((r) => r.name) : ["tools"]} />
+      <DeskMount
+        thumb={lead ? `/_next/image?url=${encodeURIComponent(lead.thumb)}&w=1920&q=75` : null}
+        title={lead?.title ?? ""}
+        episodes={episodes.map((e) => e.lesson)}
+        repos={tools.length ? tools.map((r) => r.name) : ["tools"]}
+      />
 
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-center px-3 pt-3 md:justify-between md:px-10 md:pt-5 lg:px-16">
         <a href="#top" className="chip pointer-events-auto hidden md:inline-flex">{site.name}</a>
