@@ -32,10 +32,10 @@ const SHOTS: Shot[] = [
   shot([1.05, 1.62, 1.0], [1.55, 1.48, -0.6], 0.2), // the shelves
   shot([-1.3, 1.42, 0.8], [-0.52, 1.14, 0.02], -0.2), // laptop, from the side
   shot([1.0, 1.32, 0.85], [0.6, 1.13, 0.12], -0.2), // camera and microphone
-  shot([0.2, 1.4, 1.35], [0.02, 1.3, -0.2], 0.2), // the monitor
-  shot([0.5, 1.33, 0.7], [0.24, 1.29, -0.2], 0.2), // the episode list on the monitor
-  shot([0.6, 1.62, 0.56], [0.56, 1.07, 0.2], 0.2), // notebook from above
-  shot([-0.28, 1.3, 0.72], [-0.52, 1.18, 0.0], 0.2), // laptop screen
+  shot([0.12, 1.42, 1.55], [0.02, 1.3, -0.2], 0, 0.17, 1.2), // the monitor
+  shot([0.62, 1.36, 0.95], [0.2, 1.29, -0.2], 0, 0.17, 1.3), // the episode list on the monitor
+  shot([0.56, 1.7, 0.75], [0.54, 1.07, 0.18], 0, 0.2), // notebook from above
+  shot([-0.3, 1.32, 0.85], [-0.52, 1.17, 0.0], 0, 0.18), // laptop screen
   shot([-1.7, 1.95, 2.7], [0.25, 1.15, -0.2], -0.18, 0, 1.3), // pulling away
 ];
 
@@ -366,7 +366,7 @@ function useDesktopTexture(thumb: string | null, title: string, episodes: string
     },
     2560,
     1080,
-    `${thumb}|${title}|${episodes.join("|")}|${image ? 1 : 0}`,
+    `${title}|${episodes.join("|")}|${image?.src ?? ""}`,
   );
 }
 

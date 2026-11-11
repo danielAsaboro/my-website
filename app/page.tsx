@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { DeskMount } from "@/components/desk/mount";
-import { Island, LiveDate, Player } from "@/components/home/client";
+import { Flip, Island, LiveDate, Reel } from "@/components/home/client";
 import { getRepos, getVideos, getWriting } from "@/lib/feeds";
 import { site } from "@/lib/site";
 
 export const revalidate = 3600;
 
 const monthYear = (iso: string) => new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" }).format(new Date(iso));
-const dayMonth = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(iso));
 const ext = { target: "_blank", rel: "noreferrer" } as const;
 
 const section = "flex min-h-[100svh] items-end px-3 pb-4 pt-[44svh] md:min-h-[125svh] md:items-center md:px-10 md:py-28 lg:px-16";
@@ -16,8 +15,10 @@ const right = `${card} md:ml-auto`;
 const h2 = "font-display text-[clamp(2rem,3.6vw,3.2rem)] font-extrabold leading-[.95] tracking-[-.045em]";
 const row = "row group flex items-baseline gap-4";
 const meta = "shrink-0 font-display text-[13px] tabular-nums text-white/55";
-const more = "chip mt-5 inline-flex";
 
+const tray = "flex min-h-[100svh] items-end px-3 pb-4 pt-[40svh] md:min-h-[125svh] md:px-10 md:pb-8 lg:px-16";
+const trayCard = "panel glass w-full overflow-hidden p-5 md:p-6";
+const trayHead = "mb-4 flex items-end justify-between gap-4";
 const lede = "mt-4 text-[17px] leading-[1.5] text-white/85 md:text-lg";
 const num = "mb-4 font-display text-[13px] font-bold tabular-nums text-[var(--red)]";
 
@@ -32,9 +33,8 @@ const tabs = [
 export default async function Home() {
   const [{ latest, episodes }, writing, repos] = await Promise.all([getVideos(), getWriting(), getRepos()]);
   const lead = latest[0] ?? episodes[episodes.length - 1];
-  const moreVideos = latest.slice(1, 4);
   const tools = repos.slice(0, 6);
-  const pieces = writing.slice(0, 6);
+  const pieces = writing.slice(0, 10);
 
   return (
     <div className="home">
@@ -106,80 +106,86 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="video" data-shot data-tab="1" className={section}>
-          <div className={card}>
-            <p className={num}>04</p>
-            <h2 className={h2}>I show it.</h2>
-            {lead ? (
-              <div className="mt-5 flex flex-col gap-4 md:flex-col-reverse md:gap-5">
-                <Player id={lead.id} title={lead.title} thumb={lead.thumb} />
-                <p className="text-xl font-bold leading-tight md:text-2xl md:leading-[1.15]">{lead.title}</p>
+        <section id="video" data-shot data-tab="1" className={tray}>
+          <div className={trayCard}>
+            <div className={trayHead}>
+              <div>
+                <p className={num}>04</p>
+                <h2 className={h2}>I show it.</h2>
               </div>
-            ) : null}
-            <div className="rows mt-5">
-              {moreVideos.map((v) => (
-                <a key={v.id} href={v.url} {...ext} className={row}>
-                  <span className="flex-1">{v.title}</span>
-                  <span className={meta}>{dayMonth(v.published)}</span>
-                </a>
+              <a className="chip" href={site.links.youtube} {...ext}>All videos ↗</a>
+            </div>
+            <Reel label="Latest videos" items={latest.map((v) => ({ id: v.id, title: v.title, thumb: v.thumb }))} />
+          </div>
+        </section>
+
+        <section id="series" data-shot data-tab="1" className={tray}>
+          <div className={trayCard}>
+            <div className={trayHead}>
+              <div>
+                <p className={num}>05</p>
+                <h2 className={h2}>{site.series.name}</h2>
+              </div>
+              <a className="chip" href={site.series.url} {...ext}>bringaihome.xyz ↗</a>
+            </div>
+            <Reel label="Bring AI Home episodes" items={episodes.map((e) => ({ id: e.id, title: e.lesson, thumb: e.thumb, tag: String(e.number).padStart(2, "0") }))} />
+          </div>
+        </section>
+
+        <section id="writing" data-shot data-tab="2" className={tray}>
+          <div className={trayCard}>
+            <div className={trayHead}>
+              <div>
+                <p className={num}>06</p>
+                <h2 className={h2}>I write it down.</h2>
+              </div>
+              <a className="chip" href={site.links.hashnode} {...ext}>All writing ↗</a>
+            </div>
+            <div className="rail">
+              {pieces.map((w) => (
+                <Flip
+                  key={w.url}
+                  front={
+                    <>
+                      <span className="font-serif text-[13px] font-bold tracking-[-.02em]">The Daniel Post</span>
+                      <span className="mt-3 block border-t-2 border-double border-current pt-3 font-serif text-[1.35rem] font-bold leading-[1.12] tracking-[-.02em]">{w.title}</span>
+                      <span className="mt-auto font-display text-[12.5px] font-semibold tabular-nums opacity-60">{monthYear(w.date)}</span>
+                    </>
+                  }
+                  back={
+                    <>
+                      <span className="text-[15px] leading-snug text-white/85">{w.summary || w.title}</span>
+                      <a className="chip chip-solid mt-auto self-start" href={w.url} {...(w.external ? ext : {})}>Read →</a>
+                    </>
+                  }
+                />
               ))}
             </div>
           </div>
         </section>
 
-        <section id="series" data-shot data-tab="1" className={section}>
-          <div className={right}>
-            <p className={num}>05</p>
-            <h2 className={h2}>{site.series.name}</h2>
-            <p className={lede}>Small apps that move everyday AI work onto your own machine. Every lesson is a video, a written walkthrough and a tested commit.</p>
-            <div className="rows mt-4">
-              {episodes.map((e) => (
-                <a key={e.id} href={e.url} {...ext} className={`${row} py-2`}>
-                  <span className="w-7 shrink-0 font-display text-[13px] font-bold tabular-nums text-[var(--red)]">{String(e.number).padStart(2, "0")}</span>
-                  <span className="flex-1">{e.lesson}</span>
-                </a>
+        <section id="tools" data-shot data-tab="3" className={tray}>
+          <div className={trayCard}>
+            <div className={trayHead}>
+              <div>
+                <p className={num}>07</p>
+                <h2 className={h2}>I build it.</h2>
+              </div>
+              <a className="chip" href={site.links.github} {...ext}>All repos ↗</a>
+            </div>
+            <div className="rail">
+              {repos.slice(0, 10).map((r) => (
+                <article key={r.name} className="tool">
+                  <p className="font-display text-xl font-extrabold tracking-[-.03em]">{r.name}</p>
+                  <p className="mt-2 line-clamp-4 text-[14.5px] leading-snug text-white/70">{r.description}</p>
+                  <div className="mt-auto flex items-center gap-2 pt-4">
+                    {r.homepage ? <a className="chip chip-solid" href={r.homepage} {...ext}>Live ↗</a> : null}
+                    <a className="chip" href={r.url} {...ext}>Code ↗</a>
+                    {r.language ? <span className="ml-auto font-display text-[12.5px] font-semibold text-white/55">{r.language}</span> : null}
+                  </div>
+                </article>
               ))}
             </div>
-            <a className={more} href={site.series.url} {...ext}>bringaihome.xyz ↗</a>
-          </div>
-        </section>
-
-        <section id="writing" data-shot data-tab="2" className={section}>
-          <div className={card}>
-            <p className={num}>06</p>
-            <h2 className={h2}>I write it down.</h2>
-            <div className="rows mt-5">
-              {pieces.map((w) =>
-                w.external ? (
-                  <a key={w.url} href={w.url} {...ext} className={row}>
-                    <span className="flex-1 font-serif">{w.title}</span>
-                    <span className={meta}>{monthYear(w.date)}</span>
-                  </a>
-                ) : (
-                  <Link key={w.url} href={w.url} className={row}>
-                    <span className="flex-1 font-serif">{w.title}</span>
-                    <span className={meta}>{monthYear(w.date)}</span>
-                  </Link>
-                ),
-              )}
-            </div>
-            <a className={more} href={site.links.hashnode} {...ext}>All writing ↗</a>
-          </div>
-        </section>
-
-        <section id="tools" data-shot data-tab="3" className={section}>
-          <div className={card}>
-            <p className={num}>07</p>
-            <h2 className={h2}>I build it.</h2>
-            <div className="rows mt-5">
-              {tools.map((r) => (
-                <a key={r.name} href={r.homepage ?? r.url} {...ext} className={`${row} flex-col gap-0.5`}>
-                  <span className="font-display text-[17px] font-bold tracking-[-.02em]">{r.name}</span>
-                  <span className="line-clamp-2 text-[14px] leading-snug text-white/65">{r.description}</span>
-                </a>
-              ))}
-            </div>
-            <a className={more} href={site.links.github} {...ext}>All repos ↗</a>
           </div>
         </section>
 

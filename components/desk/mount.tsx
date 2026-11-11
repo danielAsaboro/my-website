@@ -26,6 +26,17 @@ function detect(): Tier {
 
 export function DeskMount(props: Omit<DeskProps, "tier">) {
   const [tier, setTier] = useState<Tier | null>(null);
+  const [screen, setScreen] = useState<{ thumb: string; title: string } | null>(null);
+
+  // The wheel of videos tells the monitor what to show.
+  useEffect(() => {
+    const onScreen = (e: Event) => {
+      const { thumb, title } = (e as CustomEvent<{ thumb: string; title: string }>).detail;
+      setScreen({ thumb: `/_next/image?url=${encodeURIComponent(thumb)}&w=1920&q=75`, title });
+    };
+    addEventListener("screen", onScreen);
+    return () => removeEventListener("screen", onScreen);
+  }, []);
 
   // The page text is already on screen; the scene loads once the browser is idle.
   useEffect(() => {
@@ -105,7 +116,7 @@ export function DeskMount(props: Omit<DeskProps, "tier">) {
 
   return (
     <div aria-hidden="true" className="desk-backdrop fixed inset-0 z-0">
-      {tier && tier !== "none" ? <Desk {...props} tier={tier} /> : null}
+      {tier && tier !== "none" ? <Desk {...props} {...(screen ?? {})} tier={tier} /> : null}
     </div>
   );
 }

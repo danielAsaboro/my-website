@@ -5,7 +5,7 @@ const HOUR = 3600;
 
 export type Video = { id: string; title: string; url: string; published: string; thumb: string };
 export type Episode = Video & { number: number; app: string; lesson: string };
-export type Writing = { title: string; url: string; date: string; external: boolean };
+export type Writing = { title: string; url: string; date: string; external: boolean; summary: string };
 export type Repo = { name: string; description: string; url: string; homepage: string | null; pushed: string; language: string | null };
 
 async function text(url: string): Promise<string> {
@@ -26,6 +26,8 @@ const decode = (s: string) =>
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .trim();
+
+const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : text);
 
 const pick = (block: string, tag: string) => decode(block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))?.[1] ?? "");
 
@@ -58,9 +60,10 @@ export async function getWriting(): Promise<Writing[]> {
       url: pick(item, "link"),
       date: new Date(pick(item, "pubDate")).toISOString(),
       external: true,
+      summary: clip(pick(item, "description").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), 170),
     })),
   );
-  const own: Writing[] = essays.map((p) => ({ title: p.title, url: `/blog/${p.slug}`, date: new Date(p.date).toISOString(), external: false }));
+  const own: Writing[] = essays.map((p) => ({ title: p.title, url: `/blog/${p.slug}`, date: new Date(p.date).toISOString(), external: false, summary: clip(p.dek, 170) }));
   return [...own, ...external].filter((w) => w.title && w.url).sort((a, b) => b.date.localeCompare(a.date));
 }
 

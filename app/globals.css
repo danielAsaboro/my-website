@@ -143,10 +143,46 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-
 @keyframes theatre-in { from { opacity: 0; } }
 @keyframes theatre-pop { from { opacity: 0; transform: scale(.92) translateY(18px); } }
 
+/* gallery rails */
+.rail, .reel-track { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.rail::-webkit-scrollbar, .reel-track::-webkit-scrollbar { display: none; }
+.rail { gap: 14px; margin-inline: -1.5rem; padding: 4px 1.5rem 6px; scroll-padding-inline: 1.5rem; }
+.rail > * { flex: 0 0 auto; scroll-snap-align: start; }
+
+/* the video wheel */
+.reel { --card: clamp(210px, 27vw, 400px); }
+.reel-track { perspective: 1100px; margin-inline: -1.5rem; padding: 14px calc(50% + 1.5rem - var(--card) / 2); gap: 10px; cursor: grab; }
+.reel-track.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.reel-card { position: relative; flex: 0 0 var(--card); aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px; scroll-snap-align: center; background: #111; cursor: pointer; transform-style: preserve-3d; will-change: transform; box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 24px 50px -18px rgb(0 0 0 / .9); user-select: none; -webkit-user-drag: none; }
+.reel-card img { pointer-events: none; }
+.reel-play { position: absolute; left: 12px; bottom: 12px; opacity: 0; transform: scale(.8); transition: opacity 200ms ease, transform 200ms ease; }
+.reel-card[aria-current] .reel-play { opacity: 1; transform: none; }
+.reel-card[aria-current] { box-shadow: 0 0 0 1.5px rgb(255 255 255 / .5), 0 30px 60px -18px #000; }
+.reel-tag { position: absolute; left: 12px; top: 12px; padding: 2px 9px; border-radius: 999px; background: var(--red); color: #fff; font-family: var(--font-bricolage), sans-serif; font-size: 13px; font-weight: 800; }
+.chip:disabled { opacity: .35; pointer-events: none; }
+
+/* flip cards */
+.flip { width: clamp(210px, 21vw, 270px); height: 300px; perspective: 1000px; cursor: pointer; }
+.flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 620ms cubic-bezier(.3, 1.25, .4, 1); }
+.flip[data-turned] .flip-inner { transform: rotateY(180deg); }
+@media (hover: hover) { .flip:hover .flip-inner { transform: rotateY(180deg); } }
+.flip-face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 18px; border-radius: 20px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.flip-front { background: #f3ecdd; color: #161514; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), 0 18px 40px -18px rgb(0 0 0 / .8); }
+.flip-back { transform: rotateY(180deg); background: linear-gradient(150deg, rgb(255 255 255 / .16), rgb(255 255 255 / .05)), #1a1816; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(255 255 255 / .08), 0 18px 40px -18px rgb(0 0 0 / .8); }
+
+.tool { display: flex; flex-direction: column; width: clamp(230px, 22vw, 290px); min-height: 220px; padding: 18px; border-radius: 20px; background: linear-gradient(150deg, rgb(255 255 255 / .13), rgb(255 255 255 / .04)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), inset 0 0 0 1px rgb(255 255 255 / .07); transition: transform 200ms ease, background-color 200ms ease; }
+@media (hover: hover) { .tool:hover { transform: translateY(-4px); background-color: rgb(255 255 255 / .06); } }
+
 @media (max-width: 767px) {
+  .rail, .reel-track { margin-inline: -1.25rem; }
+  .rail { padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; }
+  .reel-track { padding-inline: calc(50% + 1.25rem - var(--card) / 2); }
+  .reel { --card: 68vw; }
+  .flip { width: 66vw; height: 280px; }
+  .tool { width: 70vw; }
   .glass { border-radius: 24px; background: linear-gradient(140deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04)), rgb(14 12 11 / .62); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .island-thumb, .row, .chip { transition: none; }
+  .island-thumb, .row, .chip, .flip-inner, .tool { transition: none; }
   .theatre, .theatre-frame { animation: none; }
 }
