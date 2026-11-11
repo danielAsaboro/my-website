@@ -3,6 +3,7 @@ import { DeskMount } from "@/components/desk/mount";
 import { Flip, Island, LiveDate, Reel } from "@/components/home/client";
 import { getRepos, getVideos, getWriting } from "@/lib/feeds";
 import { site } from "@/lib/site";
+import { xVideos } from "@/lib/x-videos";
 
 export const revalidate = 3600;
 
@@ -33,6 +34,11 @@ const tabs = [
 export default async function Home() {
   const [{ latest, episodes }, writing, repos] = await Promise.all([getVideos(), getWriting(), getRepos()]);
   const lead = latest[0] ?? episodes[episodes.length - 1];
+  // YouTube uploads outside the series, plus hand-picked video posts from X, newest first.
+  const shown = [
+    ...latest.map((v) => ({ id: v.id, title: v.title, thumb: v.thumb, source: "youtube" as const, date: v.published.slice(0, 10) })),
+    ...xVideos.map((v) => ({ id: v.id, title: v.title, thumb: v.poster, source: "x" as const, tag: "X", date: v.date })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
   const tools = repos.slice(0, 6);
   const pieces = writing.slice(0, 10);
 
@@ -113,9 +119,12 @@ export default async function Home() {
                 <p className={num}>04</p>
                 <h2 className={h2}>I show it.</h2>
               </div>
-              <a className="chip" href={site.links.youtube} {...ext}>All videos ↗</a>
+              <div className="flex gap-2">
+                <a className="chip" href={site.links.youtube} {...ext}>YouTube ↗</a>
+                <a className="chip" href={`${site.links.x}/media`} {...ext}>X ↗</a>
+              </div>
             </div>
-            <Reel label="Latest videos" items={latest.map((v) => ({ id: v.id, title: v.title, thumb: v.thumb }))} />
+            <Reel label="Latest videos" items={shown} />
           </div>
         </section>
 

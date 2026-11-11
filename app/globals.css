@@ -139,6 +139,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-
 
 .theatre { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 4vmin; background: rgb(5 5 6 / .72); -webkit-backdrop-filter: blur(30px) saturate(140%); backdrop-filter: blur(30px) saturate(140%); animation: theatre-in 260ms ease both; }
 .theatre-frame { position: relative; width: min(100%, 1180px, 150vh); aspect-ratio: 16 / 9; overflow: hidden; border-radius: 22px; background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 60px 140px -30px #000; animation: theatre-pop 420ms cubic-bezier(.2, 1.2, .4, 1) both; }
+.theatre-post { width: min(100%, 560px); aspect-ratio: auto; height: min(86vh, 760px); background: #000; }
 .theatre-close { position: absolute; top: 18px; right: 18px; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: #fff; cursor: pointer; background: rgb(255 255 255 / .14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3); }
 @keyframes theatre-in { from { opacity: 0; } }
 @keyframes theatre-pop { from { opacity: 0; transform: scale(.92) translateY(18px); } }

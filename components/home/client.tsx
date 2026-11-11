@@ -63,7 +63,7 @@ export function Island({ tabs }: { tabs: { id: string; label: string }[] }) {
   );
 }
 
-function Theatre({ id, title, onClose }: { id: string; title: string; onClose: () => void }) {
+function Theatre({ id, title, source, onClose }: { id: string; title: string; source: "youtube" | "x"; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     addEventListener("keydown", onKey);
@@ -71,10 +71,10 @@ function Theatre({ id, title, onClose }: { id: string; title: string; onClose: (
   }, [onClose]);
   return createPortal(
     <div className="theatre" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
-      <div className="theatre-frame" onClick={(e) => e.stopPropagation()}>
+      <div className={source === "x" ? "theatre-frame theatre-post" : "theatre-frame"} onClick={(e) => e.stopPropagation()}>
         <iframe
           className="absolute inset-0 h-full w-full"
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
+          src={source === "x" ? `https://platform.twitter.com/embed/Tweet.html?id=${id}&theme=dark&dnt=true` : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
           title={title}
           allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
@@ -94,7 +94,7 @@ const playIcon = (
   </svg>
 );
 
-export type ReelItem = { id: string; title: string; thumb: string; tag?: string };
+export type ReelItem = { id: string; title: string; thumb: string; tag?: string; source?: "youtube" | "x" };
 
 // A wheel of video previews. The one in the middle is live: it plays on click and shows on the monitor in the scene.
 export function Reel({ items, label }: { items: ReelItem[]; label: string }) {
@@ -239,7 +239,7 @@ export function Reel({ items, label }: { items: ReelItem[]; label: string }) {
           {active + 1} / {items.length}
         </span>
       </div>
-      {playing ? <Theatre id={playing.id} title={playing.title} onClose={() => setPlaying(null)} /> : null}
+      {playing ? <Theatre id={playing.id} title={playing.title} source={playing.source ?? "youtube"} onClose={() => setPlaying(null)} /> : null}
     </div>
   );
 }
